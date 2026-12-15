@@ -117,7 +117,7 @@ export function TimerView({
 
       <h2 className="timer-title">{book.title}</h2>
       <p className="muted small centered">
-        {timer ? 'Started on' : 'On'} page {book.currentPage} of {book.pages}
+        {timer ? 'Started on' : 'On'} page {book.currentPage}
       </p>
 
       {!timer && reading.length > 1 && (

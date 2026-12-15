@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { readIsbnFromPhoto, ScanError } from '../lib/barcode';
 import { newId } from '../lib/id';
 import {
   CatalogError,
   coverUrl,
   fetchCover,
+  findByIsbn,
   searchBooks,
 } from '../lib/open-library';
 import type { SearchResult } from '../lib/open-library';
 import { pickSpineColor } from '../lib/spine';
 import type { Book, BookStatus } from '../lib/types';
 import { useLibrary } from '../state/library-context';
-import { BackIcon, PlusIcon, SearchIcon } from './icons';
+import { BackIcon, BarcodeIcon, PlusIcon, SearchIcon } from './icons';
 
 interface AddBookViewProps {
   onDone: (book: Book | null) => void;
@@ -18,7 +20,6 @@ interface AddBookViewProps {
 
 type Draft = Pick<SearchResult, 'title' | 'author' | 'coverId'> & {
   key: string;
-  pages: string;
   status: BookStatus;
   startPage: string;
 };
@@ -29,7 +30,6 @@ function draftFrom(r: SearchResult): Draft {
     title: r.title,
     author: r.author,
     coverId: r.coverId,
-    pages: r.pages ? String(r.pages) : '',
     status: 'reading',
     startPage: '0',
   };
@@ -42,7 +42,6 @@ const MANUAL: Draft = {
   title: '',
   author: '',
   coverId: null,
-  pages: '',
   status: 'reading',
   startPage: '0',
 };
@@ -56,6 +55,19 @@ export function AddBookView({ onDone }: AddBookViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [scanned, setScanned] = useState<SearchResult | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  // Counts scans so a slow one can't overwrite a newer one, and so nothing
+  // is set after the screen closes.
+  const scanId = useRef(0);
+  useEffect(
+    () => () => {
+      scanId.current++;
+    },
+    [],
+  );
 
   useEffect(() => {
     const q = query.trim();
@@ -87,21 +99,61 @@ export function AddBookView({ onDone }: AddBookViewProps) {
     };
   }, [query]);
 
+  const scan = async (photo: File) => {
+    const id = ++scanId.current;
+    const current = () => id === scanId.current;
+    setScanning(true);
+    setScanMessage(null);
+    setScanned(null);
+    try {
+      const isbn = await readIsbnFromPhoto(photo);
+      if (!current()) return;
+      if (!isbn) {
+        setScanMessage(
+          "Couldn't find a book barcode in that photo. Try again closer " +
+            'up, with the barcode flat and in focus.',
+        );
+        return;
+      }
+      const book = await findByIsbn(isbn, AbortSignal.timeout(10_000));
+      if (!current()) return;
+      if (!book) {
+        setScanMessage(
+          `No book found for ISBN ${isbn}. Try searching by title instead.`,
+        );
+        return;
+      }
+      setQuery('');
+      setScanned(book);
+      setDraft(draftFrom(book));
+    } catch (err) {
+      if (!current()) return;
+      setScanMessage(
+        !navigator.onLine
+          ? "You're offline — scanning needs a connection, but you can " +
+              'still add a book by hand.'
+          : err instanceof ScanError || err instanceof CatalogError
+            ? err.message
+            : 'Scanning failed. Please try again.',
+      );
+    } finally {
+      if (current()) setScanning(false);
+    }
+  };
+
   const showResults = query.trim().length >= MIN_QUERY;
-  const pages = Number(draft?.pages);
+  const shown = scanned ? [scanned] : showResults ? results : [];
   const startPage = Number(draft?.startPage);
   const draftError = !draft
     ? null
     : !draft.title.trim()
       ? 'Add a title.'
-      : !Number.isInteger(pages) || pages < 1
-        ? 'Add the page count.'
-        : draft.status === 'reading' &&
-            (!Number.isInteger(startPage) ||
-              startPage < 0 ||
-              startPage >= pages)
-          ? `The current page must be between 0 and ${pages - 1}.`
-          : null;
+      : draft.status === 'reading' &&
+          (draft.startPage.trim() === '' ||
+            !Number.isInteger(startPage) ||
+            startPage < 0)
+        ? 'Enter the page you are on, or 0 if you have not started.'
+        : null;
 
   const save = async (d: Draft) => {
     setSaving(true);
@@ -112,12 +164,11 @@ export function AddBookView({ onDone }: AddBookViewProps) {
       id: newId(),
       title: d.title.trim(),
       author: d.author.trim() || 'Unknown author',
-      pages,
       cover,
       coverUrl: !cover && d.coverId !== null ? coverUrl(d.coverId, 'M') : null,
       spineColor: pickSpineColor(d.title),
       status: d.status,
-      currentPage: finished ? pages : startPage,
+      currentPage: finished ? 0 : startPage,
       rating: null,
       notes: '',
       addedAt: now,
@@ -150,17 +201,47 @@ export function AddBookView({ onDone }: AddBookViewProps) {
             type="search"
             placeholder="e.g. The Hobbit"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setScanned(null);
+              setScanMessage(null);
+            }}
             autoFocus
           />
         </span>
       </label>
 
-      {showResults && searching && <p className="muted small">Searching…</p>}
-      {showResults && error && <p className="error">{error}</p>}
+      <button
+        type="button"
+        className="btn btn-outline scan-btn"
+        disabled={scanning}
+        onClick={() => photoInput.current?.click()}
+      >
+        <BarcodeIcon width="18" height="18" />
+        {scanning ? 'Reading the barcode…' : 'Scan a barcode'}
+      </button>
+      <input
+        ref={photoInput}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          const photo = e.target.files?.[0];
+          // Clear it so picking the same photo again still fires onChange.
+          e.target.value = '';
+          if (photo) void scan(photo);
+        }}
+      />
+      {scanMessage && <p className="error">{scanMessage}</p>}
+
+      {!scanned && showResults && searching && (
+        <p className="muted small">Searching…</p>
+      )}
+      {!scanned && showResults && error && <p className="error">{error}</p>}
 
       <ul className="results">
-        {(showResults ? results : []).map((r) => (
+        {shown.map((r) => (
           <li key={r.key} className="card result">
             <div className="result-row">
               {r.coverId !== null ? (
@@ -178,10 +259,7 @@ export function AddBookView({ onDone }: AddBookViewProps) {
               )}
               <div className="result-text">
                 <strong>{r.title}</strong>
-                <span className="muted small">
-                  {r.author}
-                  {r.pages ? ` · ${r.pages} pages` : ''}
-                </span>
+                <span className="muted small">{r.author}</span>
               </div>
               <button
                 type="button"
@@ -283,33 +361,19 @@ function DraftForm({
           </button>
         ))}
       </div>
-      <div className="field-grid">
+      {draft.status === 'reading' && (
         <label className="field">
-          <span className="label">Pages</span>
+          <span className="label">On page</span>
           <input
             type="number"
             inputMode="numeric"
-            min={1}
-            value={draft.pages}
-            onChange={(e) => onChange({ ...draft, pages: e.target.value })}
+            min={0}
+            value={draft.startPage}
+            onChange={(e) => onChange({ ...draft, startPage: e.target.value })}
           />
         </label>
-        {draft.status === 'reading' && (
-          <label className="field">
-            <span className="label">On page</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              value={draft.startPage}
-              onChange={(e) =>
-                onChange({ ...draft, startPage: e.target.value })
-              }
-            />
-          </label>
-        )}
-      </div>
-      {error && draft.pages !== '' && <p className="error">{error}</p>}
+      )}
+      {error && draft.title !== '' && <p className="error">{error}</p>}
       <button
         type="button"
         className="btn btn-primary btn-wide"

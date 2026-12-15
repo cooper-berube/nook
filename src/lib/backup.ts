@@ -1,6 +1,7 @@
 import type { Book, CoverImage, Session, Settings } from './types';
 
-const BACKUP_VERSION = 1;
+// Version 2 dropped the book page count; version 1 files still import.
+const BACKUP_VERSION = 2;
 
 /** A book as written to a backup file, with its cover as a data URL. */
 export type BackupBook = Omit<Book, 'cover'> & { cover: string | null };
@@ -120,18 +121,15 @@ function parseBook(v: unknown): Book {
   if (!isRecord(v)) fail('book');
   const status = v.status;
   if (status !== 'reading' && status !== 'finished') fail('book status');
-  const pages = num(v, 'pages', 'page count');
   const currentPage = num(v, 'currentPage', 'current page');
-  if (pages < 1 || currentPage < 0 || currentPage > pages) fail('page count');
+  if (!Number.isInteger(currentPage) || currentPage < 0) fail('current page');
   const rating = nullable(v, 'rating', num, 'rating');
   if (rating !== null && (rating < 1 || rating > 5)) fail('rating');
   const cover = nullable(v, 'cover', str, 'cover');
-  if (status === 'finished' && currentPage !== pages) fail('finished book');
   return {
     id: str(v, 'id', 'book id'),
     title: str(v, 'title', 'book title'),
     author: str(v, 'author', 'author'),
-    pages,
     cover: cover === null ? null : dataUrlToCover(cover),
     coverUrl: nullable(v, 'coverUrl', str, 'cover link'),
     spineColor: str(v, 'spineColor', 'spine colour'),

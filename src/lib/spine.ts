@@ -48,13 +48,16 @@ export function isLightColor(hex: string): boolean {
 }
 
 /**
- * Spine width in pixels: thicker books get thicker spines.
+ * Spine width in pixels, varied per book for a natural look.
  *
- * @param pages - Page count.
+ * Seeded by the title rather than the id so it does not move in step with
+ * `spineHeightPercent`.
+ *
+ * @param seed - The book's title.
  * @returns Width between 20 and 46 pixels.
  */
-export function spineWidth(pages: number): number {
-  return Math.round(Math.min(46, Math.max(20, 14 + pages / 22)));
+export function spineWidth(seed: string): number {
+  return 20 + (hash(`w:${seed}`) % 27);
 }
 
 /**

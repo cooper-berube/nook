@@ -33,7 +33,7 @@ export function SessionPreview({ result, durationSec }: SessionPreviewProps) {
         </div>
       </div>
       {result.finished && (
-        <p className="celebrate">That's the last page — book finished!</p>
+        <p className="celebrate">Book finished — well done!</p>
       )}
     </div>
   );

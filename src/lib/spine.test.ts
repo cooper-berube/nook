@@ -8,10 +8,12 @@ import {
 } from './spine';
 
 describe('spineWidth', () => {
-  it('grows with page count within limits', () => {
-    expect(spineWidth(10)).toBe(20);
-    expect(spineWidth(245)).toBeLessThan(spineWidth(476));
-    expect(spineWidth(5000)).toBe(46);
+  it('is stable and within limits', () => {
+    expect(spineWidth('Dune')).toBe(spineWidth('Dune'));
+    for (const title of ['A', 'Dune', 'The Hobbit', 'Middlemarch', '']) {
+      expect(spineWidth(title)).toBeGreaterThanOrEqual(20);
+      expect(spineWidth(title)).toBeLessThanOrEqual(46);
+    }
   });
 });
 

@@ -7,7 +7,6 @@ const book: Book = {
   id: 'b1',
   title: 'Dune',
   author: 'Frank Herbert',
-  pages: 412,
   cover: { type: 'image/jpeg', bytes: new Uint8Array([1, 2, 3, 250]).buffer },
   coverUrl: null,
   spineColor: '#8c3e2e',
@@ -69,14 +68,13 @@ describe('backup', () => {
     expect(() => parseBackup(text)).toThrow(/same item twice/);
   });
 
-  it('rejects a finished book that is not on its last page', () => {
-    const text = createBackup(
-      [{ ...book, status: 'finished' }],
-      [],
-      DEFAULT_SETTINGS,
-      5,
-    );
-    expect(() => parseBackup(text)).toThrow(/finished book/);
+  it('reads a version 1 backup and drops its page counts', () => {
+    const v1 = JSON.parse(createBackup([book], [], DEFAULT_SETTINGS, 5));
+    v1.version = 1;
+    v1.books[0].pages = 412;
+    const [b] = parseBackup(JSON.stringify(v1)).books;
+    expect(b).not.toHaveProperty('pages');
+    expect(b.currentPage).toBe(100);
   });
 
   it('rejects a cover that is not an image', () => {
@@ -97,13 +95,13 @@ describe('backup', () => {
     expect(() => parseBackup(text)).toThrow(BackupFormatError);
   });
 
-  it('rejects a book whose page is past its end', () => {
+  it('rejects a negative current page', () => {
     const text = createBackup(
-      [{ ...book, currentPage: 500 }],
+      [{ ...book, currentPage: -1 }],
       [],
       DEFAULT_SETTINGS,
       5,
     );
-    expect(() => parseBackup(text)).toThrow(/page count/);
+    expect(() => parseBackup(text)).toThrow(/current page/);
   });
 });

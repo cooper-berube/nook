@@ -7,11 +7,11 @@ export interface StopResult {
   startPage: number;
   endPage: number;
   pagesRead: number;
-  /** True when the reader reached the last page. */
+  /** True when the reader said they finished the book. */
   finished: boolean;
 }
 
-/** Thrown when a page entry does not make sense for the book. */
+/** Thrown when a page entry does not make sense. */
 export class PageInputError extends Error {
   constructor(message: string) {
     super(message);
@@ -24,17 +24,20 @@ export class PageInputError extends Error {
  *
  * "I'm on page 40" and "I read 10 pages" (from page 30) both give 30 → 40.
  *
+ * Books have no page count, so there is no upper limit, and finishing is
+ * the reader's own choice rather than worked out from the pages.
+ *
  * @param input - The reader's entry.
  * @param currentPage - The page they were on before the session.
- * @param totalPages - The book's page count.
+ * @param finished - Whether the reader said they finished the book.
  * @returns The session's page range.
- * @throws PageInputError if the entry is not a whole number, goes backwards
- *   or goes past the last page.
+ * @throws PageInputError if the entry is not a whole number or goes
+ *   backwards.
  */
 export function resolveStop(
   input: StopInput,
   currentPage: number,
-  totalPages: number,
+  finished = false,
 ): StopResult {
   const value = input.kind === 'onPage' ? input.page : input.pages;
   if (!Number.isInteger(value) || value < 0) {
@@ -49,19 +52,11 @@ export function resolveStop(
   } else {
     endPage = currentPage + value;
   }
-  if (endPage > totalPages) {
-    throw new PageInputError(
-      `This book ends on page ${totalPages}` +
-        (input.kind === 'readPages'
-          ? ` — that's ${totalPages - currentPage} pages from where you were.`
-          : '.'),
-    );
-  }
   return {
     startPage: currentPage,
     endPage,
     pagesRead: endPage - currentPage,
-    finished: endPage >= totalPages,
+    finished,
   };
 }
 
@@ -78,22 +73,4 @@ export function pagesPerHour(
 ): number | null {
   if (durationSec <= 0) return null;
   return Math.round(pages / (durationSec / 3600));
-}
-
-/**
- * Progress through a book as a whole percentage.
- *
- * @param currentPage - The page the reader is on.
- * @param totalPages - The book's page count.
- * @returns 0–100.
- */
-export function progressPercent(
-  currentPage: number,
-  totalPages: number,
-): number {
-  if (totalPages <= 0) return 0;
-  return Math.min(
-    100,
-    Math.max(0, Math.round((currentPage / totalPages) * 100)),
-  );
 }

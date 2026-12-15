@@ -22,7 +22,7 @@ export function Bookcase({ books, onSelect, onAdd }: BookcaseProps) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const rows =
     width > 0
-      ? layoutRows(books, (b) => spineWidth(b.pages), width, GAP, SLOT_WIDTH)
+      ? layoutRows(books, (b) => spineWidth(b.title), width, GAP, SLOT_WIDTH)
       : [[...books]];
   // layoutRows leaves room for the "+" slot at the end of its last row.
   const plusRow = rows.length - 1;
@@ -38,7 +38,7 @@ export function Bookcase({ books, onSelect, onAdd }: BookcaseProps) {
               type="button"
               className="spine"
               style={{
-                width: spineWidth(book.pages),
+                width: spineWidth(book.title),
                 height: `${spineHeightPercent(book.id)}%`,
                 background: book.spineColor,
                 color: isLightColor(book.spineColor)

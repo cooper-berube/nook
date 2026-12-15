@@ -43,6 +43,14 @@ export function PageEntryFields({ entry, currentPage }: PageEntryFieldsProps) {
         <span className="label">{entry.mode === 'onPage' ? '' : 'pages'}</span>
       </label>
       {entry.error && <p className="error">{entry.error}</p>}
+      <label className="check-field">
+        <input
+          type="checkbox"
+          checked={entry.finished}
+          onChange={(e) => entry.setFinished(e.target.checked)}
+        />
+        I finished the book
+      </label>
     </div>
   );
 }

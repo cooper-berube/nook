@@ -24,7 +24,7 @@ export function LogSessionDialog({
   onSave,
   onCancel,
 }: LogSessionDialogProps) {
-  const entry = usePageEntry(book.currentPage, book.pages);
+  const entry = usePageEntry(book.currentPage);
   const today = toDateInputValue(useNow(60_000));
   const [minutes, setMinutes] = useState('');
   const [date, setDate] = useState(today);
@@ -56,7 +56,7 @@ export function LogSessionDialog({
     <Sheet title="Log a session" onClose={onCancel}>
       <h2>Log a session</h2>
       <p className="muted small">
-        {book.title} · you were on page {book.currentPage} of {book.pages}.
+        {book.title} · you were on page {book.currentPage}.
       </p>
       <PageEntryFields entry={entry} currentPage={book.currentPage} />
       <div className="field-grid">

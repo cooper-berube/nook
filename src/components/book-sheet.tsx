@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { progressPercent } from '../lib/reading-math';
 import type { Book } from '../lib/types';
 import { useLibrary } from '../state/library-context';
 import { Cover } from './cover';
@@ -16,8 +15,10 @@ interface BookSheetProps {
 export function BookSheet({ book, onClose, onStartReading }: BookSheetProps) {
   const { updateBook, removeBook } = useLibrary();
   const [notes, setNotes] = useState(book.notes);
-  const [confirming, setConfirming] = useState(false);
-  const percent = progressPercent(book.currentPage, book.pages);
+  // Which action is waiting for a second tap: neither can be undone here.
+  const [confirming, setConfirming] = useState<'remove' | 'finish' | null>(
+    null,
+  );
 
   const saveNotes = () => {
     if (notes !== book.notes) void updateBook({ ...book, notes });
@@ -29,26 +30,16 @@ export function BookSheet({ book, onClose, onStartReading }: BookSheetProps) {
         <Cover book={book} size="small" ribbon={book.status === 'reading'} />
         <div>
           <h2>{book.title}</h2>
-          <p className="muted">
-            {book.author} · {book.pages} pages
-          </p>
+          <p className="muted">{book.author}</p>
           <span className={`pill pill-${book.status}`}>
             {book.status === 'reading' ? 'Reading now' : 'Finished'}
           </span>
         </div>
       </div>
 
-      <div className="progress-block">
-        <div className="progress-text">
-          <span>
-            Page {book.currentPage} of {book.pages}
-          </span>
-          <span>{percent}%</span>
-        </div>
-        <div className="progress-bar">
-          <span style={{ width: `${percent}%` }} />
-        </div>
-      </div>
+      {book.status === 'reading' && (
+        <p className="book-sheet-page">On page {book.currentPage}</p>
+      )}
 
       {book.status === 'finished' && (
         <StarRating
@@ -68,7 +59,37 @@ export function BookSheet({ book, onClose, onStartReading }: BookSheetProps) {
         />
       </label>
 
-      {confirming ? (
+      {confirming === 'finish' ? (
+        <div className="confirm">
+          <p>
+            Mark <strong>{book.title}</strong> as finished?
+          </p>
+          <div className="button-row">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setConfirming(null)}
+            >
+              Not yet
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setConfirming(null);
+                void updateBook({
+                  ...book,
+                  notes,
+                  status: 'finished',
+                  finishedAt: Date.now(),
+                });
+              }}
+            >
+              Finished
+            </button>
+          </div>
+        </div>
+      ) : confirming === 'remove' ? (
         <div className="confirm">
           <p>
             Remove <strong>{book.title}</strong> from your shelf? Your reading
@@ -78,7 +99,7 @@ export function BookSheet({ book, onClose, onStartReading }: BookSheetProps) {
             <button
               type="button"
               className="btn btn-outline"
-              onClick={() => setConfirming(false)}
+              onClick={() => setConfirming(null)}
             >
               Keep it
             </button>
@@ -97,21 +118,30 @@ export function BookSheet({ book, onClose, onStartReading }: BookSheetProps) {
       ) : (
         <div className="button-row">
           {book.status === 'reading' && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                saveNotes();
-                onStartReading(book);
-              }}
-            >
-              Start reading
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  saveNotes();
+                  onStartReading(book);
+                }}
+              >
+                Start reading
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setConfirming('finish')}
+              >
+                Mark as finished
+              </button>
+            </>
           )}
           <button
             type="button"
             className="btn btn-text"
-            onClick={() => setConfirming(true)}
+            onClick={() => setConfirming('remove')}
           >
             Remove from shelf
           </button>

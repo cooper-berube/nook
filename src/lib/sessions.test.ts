@@ -7,7 +7,6 @@ const book: Book = {
   id: 'b',
   title: 'T',
   author: 'A',
-  pages: 100,
   cover: null,
   coverUrl: null,
   spineColor: '#5e7d4f',
@@ -21,7 +20,7 @@ const book: Book = {
 
 describe('recordSession', () => {
   it('moves the book forward', () => {
-    const r = resolveStop({ kind: 'readPages', pages: 10 }, 30, 100);
+    const r = resolveStop({ kind: 'readPages', pages: 10 }, 30);
     const out = recordSession(book, r, 1000, 600.4, 's', 2000);
     expect(out.session).toEqual({
       id: 's',
@@ -35,8 +34,8 @@ describe('recordSession', () => {
     expect(out.book.status).toBe('reading');
   });
 
-  it('finishes the book on the last page', () => {
-    const r = resolveStop({ kind: 'onPage', page: 100 }, 30, 100);
+  it('finishes the book when the reader says so', () => {
+    const r = resolveStop({ kind: 'onPage', page: 100 }, 30, true);
     const out = recordSession(book, r, 1000, 60, 's', 2000);
     expect(out.book.status).toBe('finished');
     expect(out.book.finishedAt).toBe(2000);

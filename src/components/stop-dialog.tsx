@@ -22,7 +22,7 @@ export function StopDialog({
   onDiscard,
   onCancel,
 }: StopDialogProps) {
-  const entry = usePageEntry(book.currentPage, book.pages);
+  const entry = usePageEntry(book.currentPage);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
   // A ref, not just state, so a quick double tap can't save twice.
@@ -43,9 +43,7 @@ export function StopDialog({
   return (
     <Sheet title="Where did you stop?" onClose={onCancel}>
       <h2>Where did you stop?</h2>
-      <p className="muted small">
-        You started on page {book.currentPage} of {book.pages}.
-      </p>
+      <p className="muted small">You started on page {book.currentPage}.</p>
       <PageEntryFields entry={entry} currentPage={book.currentPage} />
       {entry.result && (
         <SessionPreview result={entry.result} durationSec={durationSec} />

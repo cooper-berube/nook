@@ -12,14 +12,13 @@ export interface Book {
   id: string;
   title: string;
   author: string;
-  pages: number;
   /** Stored image bytes, when the cover could be downloaded. */
   cover: CoverImage | null;
   /** Remote cover URL, used when the bytes could not be stored. */
   coverUrl: string | null;
   spineColor: string;
   status: BookStatus;
-  /** The page the reader is on; equals `pages` once finished. */
+  /** The page the reader is on, as they last reported it. */
   currentPage: number;
   /** 1–5 stars, or null when not rated. */
   rating: number | null;

@@ -548,20 +548,6 @@ h3 {
   text-overflow: ellipsis;
 }
 
-.progress-bar {
-  height: 5px;
-  border-radius: 3px;
-  background: var(--shelf-back);
-  overflow: hidden;
-}
-
-.progress-bar span {
-  display: block;
-  height: 100%;
-  background: var(--sage);
-  border-radius: inherit;
-}
-
 /* Sheets */
 
 .sheet-backdrop {
@@ -647,16 +633,10 @@ h3 {
   color: var(--sage-dark);
 }
 
-.progress-block {
+.book-sheet-page {
   margin-top: 16px;
-}
-
-.progress-text {
-  display: flex;
-  justify-content: space-between;
   font-size: 0.85rem;
   font-weight: 700;
-  margin-bottom: 6px;
 }
 
 .stars {
@@ -831,6 +811,21 @@ h3 {
   font-family: var(--sans);
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.check-field input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sage);
 }
 
 .toggle {
@@ -1009,6 +1004,15 @@ h3 {
 
 .search-box:focus-within {
   border-color: var(--sage);
+}
+
+.scan-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
 }
 
 .results {
