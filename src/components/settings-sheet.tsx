@@ -47,7 +47,7 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
     const goal = Math.round(Number(text));
     if (text.trim() !== '' && goal >= 1 && goal <= 600) {
       if (goal !== settings.dailyGoalMinutes) {
-        void library.updateSettings({ ...settings, dailyGoalMinutes: goal });
+        void library.updateSettings({ dailyGoalMinutes: goal });
       }
     }
   };

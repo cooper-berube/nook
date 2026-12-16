@@ -9,7 +9,8 @@ import { Sheet } from './sheet';
 interface StopDialogProps {
   book: Book;
   durationSec: number;
-  onSave: (result: StopResult) => Promise<void>;
+  /** Called with the page range and the time read, which may be edited. */
+  onSave: (result: StopResult, durationSec: number) => Promise<void>;
   onDiscard: () => void;
   onCancel: () => void;
 }
@@ -27,13 +28,21 @@ export function StopDialog({
   const [saving, setSaving] = useState(false);
   // A ref, not just state, so a quick double tap can't save twice.
   const savingRef = useRef(false);
+  // Prefilled from the timer so a timer left running can be cut down.
+  const timerMinutes = String(Math.round(durationSec / 60));
+  const [minutes, setMinutes] = useState(timerMinutes);
+  const mins = Number(minutes);
+  const minutesValid =
+    minutes.trim() !== '' && Number.isFinite(mins) && mins >= 0;
+  // Untouched, the exact timer reading is kept rather than whole minutes.
+  const seconds = minutes === timerMinutes ? durationSec : mins * 60;
 
   const save = async () => {
-    if (!entry.result || savingRef.current) return;
+    if (!entry.result || !minutesValid || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     try {
-      await onSave(entry.result);
+      await onSave(entry.result, seconds);
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -49,14 +58,27 @@ export function StopDialog({
           : `You started on page ${book.currentPage}.`}
       </p>
       <PageEntryFields entry={entry} currentPage={book.currentPage} />
-      {entry.result && (
-        <SessionPreview result={entry.result} durationSec={durationSec} />
+      <label className="field inline-field">
+        <span className="label">Minutes read</span>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={minutes}
+          onChange={(e) => setMinutes(e.target.value)}
+        />
+      </label>
+      {!minutesValid && (
+        <p className="error">Enter how many minutes you read, or 0.</p>
+      )}
+      {entry.result && minutesValid && (
+        <SessionPreview result={entry.result} durationSec={seconds} />
       )}
       <div className="button-row">
         <button
           type="button"
           className="btn btn-primary"
-          disabled={!entry.result || saving}
+          disabled={!entry.result || !minutesValid || saving}
           onClick={() => void save()}
         >
           {saving ? 'Saving…' : 'Save session'}

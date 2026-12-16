@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { formatClock, pageLabel } from '../lib/format';
-import { newId } from '../lib/id';
 import type { StopResult } from '../lib/reading-math';
-import { recordSession } from '../lib/sessions';
 import { elapsedMs, pauseTimer, resumeTimer, startTimer } from '../lib/timer';
-import type { Book } from '../lib/types';
+import type { ActiveTimer, Book } from '../lib/types';
 import { currentBook, useNow } from '../state/hooks';
 import { useLibrary } from '../state/library-context';
 import { Cover } from './cover';
@@ -17,6 +15,13 @@ interface TimerViewProps {
   requestedBookId: string | null;
   onPickBook: (id: string) => void;
   onAddBook: () => void;
+}
+
+/** The timer has been paused to ask where the reader stopped. */
+interface Stopping {
+  durationSec: number;
+  /** Whether it was running, so Cancel knows to resume it. */
+  wasRunning: boolean;
 }
 
 interface Summary {
@@ -35,7 +40,7 @@ export function TimerView({
     useLibrary();
   const timer = settings.timer;
   const now = useNow(timer?.runningSince != null ? 1000 : null);
-  const [stoppingSec, setStoppingSec] = useState<number | null>(null);
+  const [stopping, setStopping] = useState<Stopping | null>(null);
   const [logging, setLogging] = useState(false);
   const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -55,7 +60,7 @@ export function TimerView({
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => void updateSettings({ ...settings, timer: null })}
+          onClick={() => void updateSettings({ timer: null })}
         >
           Clear the timer
         </button>
@@ -82,6 +87,24 @@ export function TimerView({
   const running = timer?.runningSince != null;
   const elapsed = timer ? elapsedMs(timer, now) : 0;
 
+  // Pause for real before asking where the reader stopped, so locking the
+  // phone or closing the app with the question open adds no time.
+  const stop = async (t: ActiveTimer) => {
+    const paused = pauseTimer(t, Date.now());
+    const wasRunning = paused !== t;
+    if (wasRunning && !(await updateSettings({ timer: paused }))) {
+      return;
+    }
+    setStopping({ durationSec: paused.accumulatedMs / 1000, wasRunning });
+  };
+
+  const cancelStop = (t: ActiveTimer) => {
+    if (stopping?.wasRunning) {
+      void updateSettings({ timer: resumeTimer(t, Date.now()) });
+    }
+    setStopping(null);
+  };
+
   // Resolves to whether the session was saved. When stopping the timer,
   // clearing it is part of the same write, so a stop is never half saved.
   const saveSession = async (
@@ -90,18 +113,12 @@ export function TimerView({
     durationSec: number,
     clearTimer: boolean,
   ): Promise<boolean> => {
-    const out = recordSession(
-      book,
+    const saved = await addSession(
+      book.id,
       result,
       startedAt,
       durationSec,
-      newId(),
-      Date.now(),
-    );
-    const saved = await addSession(
-      out.session,
-      out.book,
-      clearTimer ? { ...settings, timer: null } : null,
+      clearTimer,
     );
     if (saved) setSummary({ title: book.title, result, durationSec });
     return saved;
@@ -152,7 +169,6 @@ export function TimerView({
             onClick={() => {
               setSummary(null);
               void updateSettings({
-                ...settings,
                 timer: startTimer(book.id, Date.now()),
               });
             }}
@@ -167,7 +183,6 @@ export function TimerView({
               className="btn btn-outline"
               onClick={() =>
                 void updateSettings({
-                  ...settings,
                   timer: running
                     ? pauseTimer(timer, Date.now())
                     : resumeTimer(timer, Date.now()),
@@ -179,9 +194,7 @@ export function TimerView({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() =>
-                setStoppingSec(elapsedMs(timer, Date.now()) / 1000)
-              }
+              onClick={() => void stop(timer)}
             >
               Stop
             </button>
@@ -205,18 +218,18 @@ export function TimerView({
         </section>
       )}
 
-      {timer && stoppingSec !== null && (
+      {timer && stopping && (
         <StopDialog
           book={book}
-          durationSec={stoppingSec}
-          onCancel={() => setStoppingSec(null)}
+          durationSec={stopping.durationSec}
+          onCancel={() => cancelStop(timer)}
           onDiscard={() => {
-            setStoppingSec(null);
-            void updateSettings({ ...settings, timer: null });
+            setStopping(null);
+            void updateSettings({ timer: null });
           }}
-          onSave={async (result) => {
-            if (await saveSession(result, timer.startedAt, stoppingSec, true)) {
-              setStoppingSec(null);
+          onSave={async (result, durationSec) => {
+            if (await saveSession(result, timer.startedAt, durationSec, true)) {
+              setStopping(null);
             }
           }}
         />

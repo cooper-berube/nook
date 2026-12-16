@@ -128,6 +128,23 @@ export async function saveSession(
 }
 
 /**
+ * Delete a session and save the book it moved back, in one transaction.
+ *
+ * @param id - The session's id.
+ * @param book - The updated book.
+ */
+export async function deleteSession(id: string, book: Book): Promise<void> {
+  await withDb(async (d) => {
+    const tx = d.transaction(['sessions', 'books'], 'readwrite');
+    await Promise.all([
+      tx.objectStore('sessions').delete(id),
+      tx.objectStore('books').put(book),
+      tx.done,
+    ]);
+  });
+}
+
+/**
  * Save settings, including the running timer.
  *
  * @param settings - The settings.
