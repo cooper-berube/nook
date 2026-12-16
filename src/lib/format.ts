@@ -25,3 +25,15 @@ export function formatClock(ms: number): string {
   const ss = String(s).padStart(2, '0');
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
+
+/**
+ * Where the reader is in a book, for labels.
+ *
+ * Page 0 means no pages read yet, which reads oddly as "On page 0".
+ *
+ * @param currentPage - The last page the reader finished.
+ * @returns "Not started yet" or "On page N".
+ */
+export function pageLabel(currentPage: number): string {
+  return currentPage === 0 ? 'Not started yet' : `On page ${currentPage}`;
+}

@@ -43,7 +43,11 @@ export function StopDialog({
   return (
     <Sheet title="Where did you stop?" onClose={onCancel}>
       <h2>Where did you stop?</h2>
-      <p className="muted small">You started on page {book.currentPage}.</p>
+      <p className="muted small">
+        {book.currentPage === 0
+          ? 'You started from the beginning.'
+          : `You started on page ${book.currentPage}.`}
+      </p>
       <PageEntryFields entry={entry} currentPage={book.currentPage} />
       {entry.result && (
         <SessionPreview result={entry.result} durationSec={durationSec} />

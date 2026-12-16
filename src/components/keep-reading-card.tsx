@@ -1,3 +1,4 @@
+import { pageLabel } from '../lib/format';
 import type { Book } from '../lib/types';
 import { Cover } from './cover';
 
@@ -14,7 +15,7 @@ export function KeepReadingCard({ book, onStart }: KeepReadingCardProps) {
       <div className="keep-reading-body">
         <span className="eyebrow">Keep reading</span>
         <strong>{book.title}</strong>
-        <span className="muted small">On page {book.currentPage}</span>
+        <span className="muted small">{pageLabel(book.currentPage)}</span>
       </div>
       <button
         type="button"

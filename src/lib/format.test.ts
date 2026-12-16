@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatMinutes } from './format';
+import { formatClock, formatMinutes, pageLabel } from './format';
 
 describe('format', () => {
   it('formats minutes', () => {
@@ -12,5 +12,12 @@ describe('format', () => {
     expect(formatClock(27 * 60_000 + 15_000)).toBe('27:15');
     expect(formatClock(3_600_000 + 5_000)).toBe('1:00:05');
     expect(formatClock(-5)).toBe('0:00');
+  });
+});
+
+describe('pageLabel', () => {
+  it('says a new book is not started', () => {
+    expect(pageLabel(0)).toBe('Not started yet');
+    expect(pageLabel(42)).toBe('On page 42');
   });
 });

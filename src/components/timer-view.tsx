@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatClock } from '../lib/format';
+import { formatClock, pageLabel } from '../lib/format';
 import { newId } from '../lib/id';
 import type { StopResult } from '../lib/reading-math';
 import { recordSession } from '../lib/sessions';
@@ -117,7 +117,11 @@ export function TimerView({
 
       <h2 className="timer-title">{book.title}</h2>
       <p className="muted small centered">
-        {timer ? 'Started on' : 'On'} page {book.currentPage}
+        {!timer
+          ? pageLabel(book.currentPage)
+          : book.currentPage === 0
+            ? 'Started from the beginning'
+            : `Started on page ${book.currentPage}`}
       </p>
 
       {!timer && reading.length > 1 && (

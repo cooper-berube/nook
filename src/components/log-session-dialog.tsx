@@ -56,7 +56,10 @@ export function LogSessionDialog({
     <Sheet title="Log a session" onClose={onCancel}>
       <h2>Log a session</h2>
       <p className="muted small">
-        {book.title} · you were on page {book.currentPage}.
+        {book.title} ·{' '}
+        {book.currentPage === 0
+          ? "you hadn't started it yet."
+          : `you were on page ${book.currentPage}.`}
       </p>
       <PageEntryFields entry={entry} currentPage={book.currentPage} />
       <div className="field-grid">

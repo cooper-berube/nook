@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { pageLabel } from '../lib/format';
 import type { Book } from '../lib/types';
 import { useLibrary } from '../state/library-context';
 import { Cover } from './cover';
@@ -38,7 +39,7 @@ export function BookSheet({ book, onClose, onStartReading }: BookSheetProps) {
       </div>
 
       {book.status === 'reading' && (
-        <p className="book-sheet-page">On page {book.currentPage}</p>
+        <p className="book-sheet-page">{pageLabel(book.currentPage)}</p>
       )}
 
       {book.status === 'finished' && (
