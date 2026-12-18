@@ -593,7 +593,7 @@ h3 {
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(58 46 34 / 0.35);
+  background: rgb(58 46 34 / calc(0.35 * var(--sheet-dim, 1)));
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -606,6 +606,8 @@ h3 {
   max-width: 480px;
   max-height: 90dvh;
   overflow-y: auto;
+  /* Scrolling inside a sheet must not move the page behind it. */
+  overscroll-behavior: contain;
   background: var(--cream-light);
   border-radius: 22px 22px 0 0;
   padding: 10px 20px calc(env(safe-area-inset-bottom) + 22px);
