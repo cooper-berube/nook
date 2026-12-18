@@ -14,6 +14,11 @@
   --sage-light: #c9d6bf;
   --tan: #d8c29d;
   --ribbon: #a33b2b;
+  --room-wall: #e8d4b2;
+  --room-glow: #f4e6c4;
+  --room-window: #cfdcc8;
+  --oak: #8a5a36;
+  --oak-light: #b98556;
   --danger: #a33b2b;
   --serif: 'Fraunces Variable', Georgia, serif;
   --sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
@@ -492,6 +497,185 @@ h3 {
   background: rgb(255 255 255 / 0.2);
   color: var(--muted);
   font-size: 1.1rem;
+}
+
+/* Reading room (the scene behind the stack and the bookcase) */
+
+.reading-room {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--room-wall);
+}
+
+.reading-room-stack {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.reading-room-shelf {
+  padding: 24px 10px 0;
+}
+
+.room-glow {
+  position: absolute;
+  top: -90px;
+  left: -90px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: var(--room-glow);
+}
+
+.room-window {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 80px;
+  height: 108px;
+  border: 5px solid var(--oak);
+  border-radius: 40px 40px 6px 6px;
+  background: var(--room-window);
+}
+
+.room-content {
+  position: relative;
+}
+
+.room-decor {
+  display: block;
+  flex-shrink: 0;
+}
+
+.bookcase-top {
+  padding: 0 14px;
+  margin-bottom: -2px;
+}
+
+.room-pill {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tan);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Nightstand stack */
+
+.nightstand-items {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 12px 0 20px;
+}
+
+.book-stack {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 14px;
+}
+
+/* Smaller on the nightstand, to leave the books room for their titles. */
+.book-stack + .room-decor {
+  width: 64px;
+  height: auto;
+}
+
+.stack-book {
+  position: relative;
+  height: 36px;
+  max-width: calc(100% - 14px);
+  border: none;
+  border-radius: 2px 4px 4px 2px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  box-shadow:
+    inset 0 -3px 0 rgb(0 0 0 / 0.12),
+    inset 0 2px 0 rgb(255 255 255 / 0.1);
+  transition: transform 0.15s ease;
+}
+
+.stack-book:active {
+  transform: translateX(4px);
+}
+
+.stack-title {
+  font-family: var(--serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stack-ribbon {
+  position: absolute;
+  top: 4px;
+  right: -12px;
+  width: 14px;
+  height: 7px;
+  background: var(--ribbon);
+  clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%);
+}
+
+.stack-slot {
+  width: 76%;
+  height: 40px;
+  margin-bottom: 6px;
+  border: 1.5px dashed var(--muted);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.2);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nightstand {
+  margin: 0 18px;
+}
+
+.nightstand-top {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--oak-light);
+}
+
+.nightstand-body {
+  height: 56px;
+  margin: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--oak);
+}
+
+.nightstand-handle {
+  width: 32px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--oak-light);
+}
+
+.nightstand-legs {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 10px;
+}
+
+.nightstand-legs span {
+  width: 12px;
+  height: 14px;
+  background: var(--oak);
 }
 
 .empty-hint {

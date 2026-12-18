@@ -5,6 +5,8 @@ import {
   pickSpineColor,
   SPINE_COLORS,
   spineWidth,
+  stackLengthPercent,
+  stackOffset,
 } from './spine';
 
 describe('spineWidth', () => {
@@ -44,5 +46,25 @@ describe('layoutRows', () => {
 
   it('adds an empty row when the "+" slot does not fit', () => {
     expect(layoutRows([40, 40], w, 100, 4, 20)).toEqual([[40, 40], []]);
+  });
+});
+
+describe('stackLengthPercent', () => {
+  it('is stable and within limits', () => {
+    expect(stackLengthPercent('Dune')).toBe(stackLengthPercent('Dune'));
+    for (const title of ['A', 'Dune', 'The Hobbit', 'Middlemarch', '']) {
+      expect(stackLengthPercent(title)).toBeGreaterThanOrEqual(72);
+      expect(stackLengthPercent(title)).toBeLessThanOrEqual(100);
+    }
+  });
+});
+
+describe('stackOffset', () => {
+  it('is stable and within limits', () => {
+    expect(stackOffset('id-1')).toBe(stackOffset('id-1'));
+    for (const id of ['a', 'b', 'id-1', 'id-2', '']) {
+      expect(stackOffset(id)).toBeGreaterThanOrEqual(0);
+      expect(stackOffset(id)).toBeLessThanOrEqual(14);
+    }
   });
 });

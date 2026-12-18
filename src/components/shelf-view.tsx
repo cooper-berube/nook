@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { isShelfSort, SHELF_SORTS, sortBooks } from '../lib/shelf-sort';
+import { booksUntilShelf, usesStack } from '../lib/stack';
 import type { Book, ShelfSort } from '../lib/types';
 import { currentBook } from '../state/hooks';
 import { useLibrary } from '../state/library-context';
 import { BookSheet } from './book-sheet';
+import { BookStack } from './book-stack';
 import { Bookcase } from './bookcase';
 import { PlusIcon } from './icons';
 import { KeepReadingCard } from './keep-reading-card';
+import { ReadingRoom, RoomDecor } from './reading-room';
 import { Sheet } from './sheet';
 
 interface ShelfViewProps {
@@ -14,7 +17,10 @@ interface ShelfViewProps {
   onStartReading: (book: Book) => void;
 }
 
-/** Home screen: the bookcase and the book being read. */
+/**
+ * Home screen: the reader's books and the book being read. A small library
+ * shows as a stack on a nightstand; a larger one as a bookcase.
+ */
 export function ShelfView({ onAdd, onStartReading }: ShelfViewProps) {
   const { books, sessions, settings, updateSettings } = useLibrary();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -27,13 +33,15 @@ export function ShelfView({ onAdd, onStartReading }: ShelfViewProps) {
   );
   const selected = books.find((b) => b.id === selectedId) ?? null;
   const current = currentBook(books, sessions);
+  const stacked = usesStack(books.length);
+  const toShelf = booksUntilShelf(books.length);
 
   return (
     <main className="screen">
       <header className="screen-header">
         <div>
           <span className="eyebrow">Your library</span>
-          <h1>My shelf</h1>
+          <h1>{stacked ? 'My stack' : 'My shelf'}</h1>
         </div>
         <button
           type="button"
@@ -45,7 +53,7 @@ export function ShelfView({ onAdd, onStartReading }: ShelfViewProps) {
         </button>
       </header>
 
-      {books.length > 1 && (
+      {!stacked && (
         <button
           type="button"
           className="sort-pill"
@@ -57,11 +65,31 @@ export function ShelfView({ onAdd, onStartReading }: ShelfViewProps) {
         </button>
       )}
 
-      <Bookcase
-        books={sorted}
-        onSelect={(b) => setSelectedId(b.id)}
-        onAdd={onAdd}
-      />
+      {stacked ? (
+        <ReadingRoom mode="stack">
+          {/* The stack keeps its own order, so the shelf sort doesn't apply. */}
+          <BookStack
+            books={books}
+            onSelect={(b) => setSelectedId(b.id)}
+            onAdd={onAdd}
+          />
+        </ReadingRoom>
+      ) : (
+        <ReadingRoom mode="shelf">
+          <div className="bookcase-top">
+            <RoomDecor />
+          </div>
+          <Bookcase
+            books={sorted}
+            onSelect={(b) => setSelectedId(b.id)}
+            onAdd={onAdd}
+          />
+        </ReadingRoom>
+      )}
+
+      {stacked && books.length > 0 && (
+        <p className="room-pill">{toShelf} more to a shelf</p>
+      )}
 
       {books.length === 0 && (
         <p className="empty-hint">

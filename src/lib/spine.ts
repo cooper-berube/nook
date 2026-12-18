@@ -106,3 +106,24 @@ export function layoutRows<T>(
   if (last.length > 0 && used + gap + slotWidth > rowWidth) rows.push([]);
   return rows;
 }
+
+/**
+ * Length of a book lying flat in the stack, as a percentage of the stack's
+ * width, varied per book so the pile looks hand-placed.
+ *
+ * @param seed - The book's title.
+ * @returns 72–100.
+ */
+export function stackLengthPercent(seed: string): number {
+  return 72 + (hash(`l:${seed}`) % 29);
+}
+
+/**
+ * Small sideways shift of a book lying flat in the stack.
+ *
+ * @param seed - The book's id.
+ * @returns Left offset in pixels, 0–14.
+ */
+export function stackOffset(seed: string): number {
+  return hash(`o:${seed}`) % 15;
+}
