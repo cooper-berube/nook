@@ -60,6 +60,7 @@ export interface Library {
   deleteLatestSession(bookId: string, sessionId: string): Promise<boolean>;
   /** Change some settings, on top of the settings as last saved. */
   updateSettings(patch: Partial<Settings>): Promise<boolean>;
+  /** Replace all data with a restored backup, keeping the shelf sort. */
   replaceAll(data: StoredData): Promise<boolean>;
 }
 

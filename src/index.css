@@ -378,6 +378,46 @@ h3 {
   background: var(--ribbon);
 }
 
+/* Shelf sort */
+
+.sort-pill {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sort-options {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sort-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+.sort-option:last-child {
+  border-bottom: none;
+}
+
+.sort-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sage);
+}
+
 /* Bookcase */
 
 .bookcase {

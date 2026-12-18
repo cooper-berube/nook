@@ -53,14 +53,31 @@ export interface ActiveTimer {
   runningSince: number | null;
 }
 
+/** How the books on the shelf are ordered. */
+export type ShelfSort =
+  | 'added'
+  | 'title'
+  | 'author'
+  | 'status'
+  | 'pages'
+  | 'time'
+  | 'last-read'
+  | 'finished'
+  | 'rating';
+
 /** App-wide settings. */
 export interface Settings {
   dailyGoalMinutes: number;
   timer: ActiveTimer | null;
+  shelfSort: ShelfSort;
 }
 
-/** Settings for a fresh install: a 20-minute goal and no timer. */
+/**
+ * Settings for a fresh install: a 20-minute goal, no timer, and the shelf in
+ * the order books were added.
+ */
 export const DEFAULT_SETTINGS: Settings = {
   dailyGoalMinutes: 20,
   timer: null,
+  shelfSort: 'added',
 };

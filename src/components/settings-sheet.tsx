@@ -75,7 +75,11 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
     const restored = await library.replaceAll({
       books: data.books,
       sessions: data.sessions,
-      settings: { dailyGoalMinutes: data.dailyGoalMinutes, timer: null },
+      settings: {
+        ...settings,
+        dailyGoalMinutes: data.dailyGoalMinutes,
+        timer: null,
+      },
     });
     setPending(null);
     if (restored) {

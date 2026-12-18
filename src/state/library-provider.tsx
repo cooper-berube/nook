@@ -214,14 +214,23 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           );
         }),
       replaceAll: (data) =>
-        save(
-          () => db.replaceAll(data),
-          () => {
-            changeBooks(() => byAdded(data.books));
-            changeSessions(() => data.sessions);
-            changeSettings(data.settings);
-          },
-        ),
+        enqueue(async () => {
+          // The shelf sort is how this phone shows the shelf, not library
+          // data, so a restore keeps it. Read it here, after earlier queued
+          // saves, so a sort change still being saved is not lost.
+          const settings = {
+            ...data.settings,
+            shelfSort: settingsRef.current.shelfSort,
+          };
+          return attempt(
+            () => db.replaceAll({ ...data, settings }),
+            () => {
+              changeBooks(() => byAdded(data.books));
+              changeSessions(() => data.sessions);
+              changeSettings(settings);
+            },
+          );
+        }),
     };
   }, [ready, loadError, saveError, books, sessions, settings, enqueue]);
 
