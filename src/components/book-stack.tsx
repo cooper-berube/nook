@@ -1,4 +1,4 @@
-import { isLightColor, stackLengthPercent, stackOffset } from '../lib/spine';
+import { stackLengthPercent, stackOffset, usesDarkFoil } from '../lib/spine';
 import { stackOrder } from '../lib/stack';
 import type { Book } from '../lib/types';
 import { RoomDecor } from './reading-room';
@@ -24,14 +24,15 @@ export function BookStack({ books, onSelect, onAdd }: BookStackProps) {
             <button
               key={book.id}
               type="button"
-              className="stack-book"
+              className={
+                usesDarkFoil(book.spineColor)
+                  ? 'stack-book spine-light'
+                  : 'stack-book'
+              }
               style={{
                 width: `${stackLengthPercent(book.title)}%`,
                 marginLeft: stackOffset(book.id),
-                background: book.spineColor,
-                color: isLightColor(book.spineColor)
-                  ? 'var(--ink)'
-                  : 'var(--cream-light)',
+                backgroundColor: book.spineColor,
               }}
               aria-label={`${book.title}, ${
                 book.status === 'reading' ? 'reading' : 'finished'

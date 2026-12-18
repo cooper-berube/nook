@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  contrastRatio,
+  GILT,
+  GILT_DARK,
   isLightColor,
   layoutRows,
   pickSpineColor,
@@ -7,14 +10,15 @@ import {
   spineWidth,
   stackLengthPercent,
   stackOffset,
+  usesDarkFoil,
 } from './spine';
 
 describe('spineWidth', () => {
   it('is stable and within limits', () => {
     expect(spineWidth('Dune')).toBe(spineWidth('Dune'));
     for (const title of ['A', 'Dune', 'The Hobbit', 'Middlemarch', '']) {
-      expect(spineWidth(title)).toBeGreaterThanOrEqual(20);
-      expect(spineWidth(title)).toBeLessThanOrEqual(46);
+      expect(spineWidth(title)).toBeGreaterThanOrEqual(30);
+      expect(spineWidth(title)).toBeLessThanOrEqual(50);
     }
   });
 });
@@ -65,6 +69,32 @@ describe('stackOffset', () => {
     for (const id of ['a', 'b', 'id-1', 'id-2', '']) {
       expect(stackOffset(id)).toBeGreaterThanOrEqual(0);
       expect(stackOffset(id)).toBeLessThanOrEqual(14);
+    }
+  });
+});
+
+describe('contrastRatio', () => {
+  it('matches the WCAG extremes and is symmetric', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21);
+    expect(contrastRatio('#777777', '#777777')).toBe(1);
+    expect(contrastRatio(GILT, '#44597a')).toBe(contrastRatio('#44597a', GILT));
+  });
+});
+
+describe('usesDarkFoil', () => {
+  it('keeps gold on dark cloth and uses dark foil on light cloth', () => {
+    expect(usesDarkFoil('#3b2b22')).toBe(false);
+    expect(usesDarkFoil('#44597a')).toBe(false);
+    // Mustard and light blue are too close to gold for gold foil to show.
+    expect(usesDarkFoil('#c2a04e')).toBe(true);
+    expect(usesDarkFoil('#6d8fb3')).toBe(true);
+    expect(usesDarkFoil('#e3d6bc')).toBe(true);
+  });
+
+  it('gives every spine colour foil that stands out at least 3:1', () => {
+    for (const color of SPINE_COLORS) {
+      const foil = usesDarkFoil(color) ? GILT_DARK : GILT;
+      expect(contrastRatio(color, foil)).toBeGreaterThanOrEqual(3);
     }
   });
 });

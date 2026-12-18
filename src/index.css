@@ -14,6 +14,9 @@
   --sage-light: #c9d6bf;
   --tan: #d8c29d;
   --ribbon: #a33b2b;
+  /* Foil colours; keep in step with GILT and GILT_DARK in lib/spine.ts. */
+  --gilt: #f0d88f;
+  --gilt-dark: #3a2614;
   --room-wall: #e8d4b2;
   --room-glow: #f4e6c4;
   --room-window: #cfdcc8;
@@ -449,19 +452,74 @@ h3 {
   margin-top: 10px;
 }
 
-.spine {
+/* Gilded cloth: the look shared by shelf spines and stacked books. Each
+   book sets its cloth as background-color; the sheen and weave sit on top,
+   and --foil colours the title and bands. */
+
+.spine,
+.stack-book {
+  --foil: var(--gilt);
   position: relative;
-  flex-shrink: 0;
   border: none;
-  border-radius: 3px 3px 1px 1px;
-  padding: 6px 0;
+  color: var(--foil);
+  box-shadow: 0 1px 2px rgb(58 46 34 / 0.3);
+  transition: transform 0.15s ease;
+}
+
+.spine-light {
+  --foil: var(--gilt-dark);
+}
+
+.spine::before,
+.spine::after,
+.stack-book::before,
+.stack-book::after {
+  content: '';
+  position: absolute;
+  /* The foil bands are drawn as borders; each band sets which sides. */
+  border: 0 solid var(--foil);
+  pointer-events: none;
+}
+
+.spine {
+  flex-shrink: 0;
+  border-radius: 5px 5px 3px 3px;
+  padding: 16px 0;
   display: flex;
   justify-content: center;
-  overflow: hidden;
-  box-shadow:
-    inset -3px 0 0 rgb(0 0 0 / 0.12),
-    inset 2px 0 0 rgb(255 255 255 / 0.1);
-  transition: transform 0.15s ease;
+  align-items: center;
+  /* Rounded sheen across the spine, over a fine horizontal weave. */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.28),
+      rgb(255 255 255 / 0.14) 30%,
+      rgb(255 255 255 / 0.04) 55%,
+      rgb(0 0 0 / 0.24)
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.07) 0 1px,
+      transparent 1px 3px
+    );
+}
+
+/* Two foil bands at the head and two at the tail. */
+.spine::before,
+.spine::after {
+  left: 4px;
+  right: 4px;
+  height: 5px;
+  border-top-width: 1.5px;
+  border-bottom-width: 1px;
+}
+
+.spine::before {
+  top: 6px;
+}
+
+.spine::after {
+  bottom: 6px;
 }
 
 .spine:active {
@@ -471,8 +529,9 @@ h3 {
 .spine-title {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 0.66rem;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -481,10 +540,10 @@ h3 {
 
 .spine-ribbon {
   position: absolute;
-  top: 0;
-  right: 5px;
+  top: -6px;
+  right: 6px;
   width: 5px;
-  height: 18px;
+  height: 22px;
   background: var(--ribbon);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
 }
@@ -590,19 +649,45 @@ h3 {
 }
 
 .stack-book {
-  position: relative;
   height: 36px;
   max-width: calc(100% - 14px);
-  border: none;
-  border-radius: 2px 4px 4px 2px;
-  padding: 0 12px;
+  border-radius: 2px 6px 6px 2px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
-  text-align: left;
-  box-shadow:
-    inset 0 -3px 0 rgb(0 0 0 / 0.12),
-    inset 0 2px 0 rgb(255 255 255 / 0.1);
-  transition: transform 0.15s ease;
+  justify-content: center;
+  /* The book lies flat, so the sheen runs top to bottom and the weave
+     runs across. */
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.16),
+      rgb(255 255 255 / 0.04) 40%,
+      rgb(0 0 0 / 0.24)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.07) 0 1px,
+      transparent 1px 3px
+    );
+}
+
+/* Two foil bands at each end. */
+.stack-book::before,
+.stack-book::after {
+  top: 5px;
+  bottom: 5px;
+  width: 5px;
+  border-left-width: 1.5px;
+  border-right-width: 1px;
+}
+
+.stack-book::before {
+  left: 6px;
+}
+
+.stack-book::after {
+  right: 8px;
 }
 
 .stack-book:active {
@@ -610,9 +695,10 @@ h3 {
 }
 
 .stack-title {
+  min-width: 0;
   font-family: var(--serif);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

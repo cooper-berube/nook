@@ -1,9 +1,9 @@
 import { useElementWidth } from '../state/hooks';
 import {
-  isLightColor,
   layoutRows,
   spineHeightPercent,
   spineWidth,
+  usesDarkFoil,
 } from '../lib/spine';
 import type { Book } from '../lib/types';
 
@@ -36,14 +36,13 @@ export function Bookcase({ books, onSelect, onAdd }: BookcaseProps) {
             <button
               key={book.id}
               type="button"
-              className="spine"
+              className={
+                usesDarkFoil(book.spineColor) ? 'spine spine-light' : 'spine'
+              }
               style={{
                 width: spineWidth(book.title),
                 height: `${spineHeightPercent(book.id)}%`,
-                background: book.spineColor,
-                color: isLightColor(book.spineColor)
-                  ? 'var(--ink)'
-                  : 'var(--cream-light)',
+                backgroundColor: book.spineColor,
               }}
               aria-label={`${book.title}, ${
                 book.status === 'reading' ? 'reading' : 'finished'

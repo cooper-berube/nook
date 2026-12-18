@@ -54,10 +54,10 @@ export function isLightColor(hex: string): boolean {
  * `spineHeightPercent`.
  *
  * @param seed - The book's title.
- * @returns Width between 20 and 46 pixels.
+ * @returns Width between 30 and 50 pixels.
  */
 export function spineWidth(seed: string): number {
-  return 20 + (hash(`w:${seed}`) % 27);
+  return 30 + (hash(`w:${seed}`) % 21);
 }
 
 /**
@@ -126,4 +126,43 @@ export function stackLengthPercent(seed: string): number {
  */
 export function stackOffset(seed: string): number {
   return hash(`o:${seed}`) % 15;
+}
+
+/** Gold foil; keep in step with `--gilt` in index.css. */
+export const GILT = '#f0d88f';
+
+/** Foil for cloth too light for gold; keep in step with `--gilt-dark`. */
+export const GILT_DARK = '#3a2614';
+
+function relativeLuminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [16, 8, 0].map((shift) => {
+    const c = ((n >> shift) & 255) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * WCAG contrast ratio between two colours.
+ *
+ * @param a - A `#rrggbb` colour.
+ * @param b - Another `#rrggbb` colour.
+ * @returns 1 (no contrast) to 21 (black on white).
+ */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * Whether a cloth colour takes dark foil instead of gold: whichever of the
+ * two stands out more on it.
+ *
+ * @param hex - A `#rrggbb` colour.
+ * @returns True when the foil should be dark.
+ */
+export function usesDarkFoil(hex: string): boolean {
+  return contrastRatio(hex, GILT_DARK) > contrastRatio(hex, GILT);
 }
