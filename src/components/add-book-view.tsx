@@ -186,6 +186,8 @@ export function AddBookView({ onDone }: AddBookViewProps) {
           type="button"
           className="icon-btn"
           aria-label="Back"
+          // Leaving mid-save would still add the book and reopen it.
+          disabled={saving}
           onClick={() => onDone(null)}
         >
           <BackIcon />

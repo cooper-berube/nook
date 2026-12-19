@@ -41,9 +41,10 @@ export function LogSessionDialog({
     if (!entry.result || day === null || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
-    // A past day is stored at noon; today uses the current time.
+    // A past day is stored at noon; today uses the current time. iOS
+    // ignores the input's max, so a future day is clamped to now.
     const now = Date.now();
-    const startedAt = date === toDateInputValue(now) ? now : day;
+    const startedAt = date === toDateInputValue(now) ? now : Math.min(day, now);
     try {
       await onSave(entry.result, startedAt, mins * 60);
     } finally {

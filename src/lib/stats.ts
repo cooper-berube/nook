@@ -124,7 +124,11 @@ function emptyBuckets(
     case 'year':
       return monthBuckets(now, 12);
     case 'all': {
-      const first = Math.min(now, ...sessions.map((s) => s.startedAt));
+      // A loop, not a spread: Safari caps function arguments at 65,536.
+      const first = sessions.reduce(
+        (min, s) => Math.min(min, s.startedAt),
+        now,
+      );
       const f = new Date(first);
       const n = new Date(now);
       const months =

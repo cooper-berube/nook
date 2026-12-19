@@ -60,10 +60,11 @@ export function currentBook(
 ): Book | null {
   const reading = books.filter((b) => b.status === 'reading');
   if (reading.length === 0) return null;
+  // A loop, not a spread: Safari caps function arguments at 65,536.
   const lastTouched = (b: Book) =>
-    Math.max(
+    sessions.reduce(
+      (max, s) => (s.bookId === b.id ? Math.max(max, s.startedAt) : max),
       b.addedAt,
-      ...sessions.filter((s) => s.bookId === b.id).map((s) => s.startedAt),
     );
   return reading.reduce((best, b) =>
     lastTouched(b) > lastTouched(best) ? b : best,
